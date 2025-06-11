@@ -1,0 +1,127 @@
+{
+  "manufacturing_processes": {
+    "sheet_metal_forming": {
+      "stamping": {
+        "minimum_radius": "1.0 * thickness",
+        "maximum_draw_depth": "0.75 * blank_diameter",
+        "springback_compensation": "2-8 degrees"
+      },
+      "bending": {
+        "minimum_bend_radius": "1.0 * thickness",
+        "bend_allowance": "π/2 * (radius + K_factor * thickness)",
+        "k_factor": 0.33
+      },
+      "laser_cutting": {
+        "minimum_feature_size": "1.0 * thickness",
+        "kerf_width": "0.1-0.3mm",
+        "heat_affected_zone": "0.1-0.2mm"
+      }
+    },
+    "plastic_molding": {
+      "injection_molding": {
+        "minimum_wall_thickness": {
+          "ABS": 0.8,
+          "PC": 1.0,
+          "PA66": 0.6,
+          "PP": 0.5
+        },
+        "draft_angles": {
+          "textured_surfaces": "1.5-3.0 degrees",
+          "smooth_surfaces": "0.5-1.0 degrees"
+        },
+        "gate_location": "thick_sections_preferred",
+        "ejector_pin_marks": "non_cosmetic_surfaces"
+      },
+      "thermoforming": {
+        "minimum_corner_radius": "3.0 * thickness",
+        "maximum_draw_ratio": "3:1",
+        "trim_allowance": "5-10mm"
+      }
+    },
+    "machining": {
+      "milling": {
+        "minimum_feature_size": 0.5,
+        "corner_radius": "0.5 * tool_diameter",
+        "surface_finish": "Ra 1.6-6.3"
+      },
+      "drilling": {
+        "minimum_hole_diameter": 1.0,
+        "aspect_ratio_limit": "10:1",
+        "exit_burr_allowance": 0.1
+      }
+    },
+    "additive_manufacturing": {
+      "FDM": {
+        "minimum_wall_thickness": 0.8,
+        "overhang_angle": 45,
+        "support_required": "angles > 45 degrees"
+      },
+      "SLA": {
+        "minimum_feature_size": 0.1,
+        "minimum_wall_thickness": 0.4,
+        "drain_holes_required": "enclosed_volumes"
+      }
+    }
+  },
+  "quality_standards": {
+    "automotive": {
+      "IATF_16949": {
+        "documentation_requirements": [
+          "FMEA",
+          "control_plan",
+          "measurement_system_analysis"
+        ],
+        "statistical_process_control": true,
+        "continuous_improvement": true
+      },
+      "dimensional_accuracy": {
+        "critical_dimensions": "±0.05mm",
+        "functional_dimensions": "±0.1mm",
+        "non_critical_dimensions": "±0.2mm"
+      }
+    },
+    "aerospace": {
+      "AS9100": {
+        "risk_management": true,
+        "configuration_management": true,
+        "first_article_inspection": true
+      }
+    }
+  },
+  "material_selection_guidelines": {
+    "environment_considerations": {
+      "temperature_range": {
+        "engine_bay": {"min": -40, "max": 150},
+        "passenger_compartment": {"min": -30, "max": 85},
+        "exterior": {"min": -40, "max": 80}
+      },
+      "chemical_resistance": {
+        "fuel_contact": ["fluoropolymers", "viton", "ptfe"],
+        "oil_contact": ["nbr", "fkm", "polyurethane"],
+        "weather_exposure": ["uv_stabilized_plastics", "anodized_aluminum"]
+      },
+      "mechanical_properties": {
+        "high_stress": ["steel", "aluminum", "carbon_fiber"],
+        "impact_resistance": ["pc", "abs", "tpu"],
+        "fatigue_resistance": ["spring_steel", "titanium", "glass_fiber_reinforced"]
+      }
+    }
+  },
+  "cost_optimization": {
+    "material_efficiency": {
+      "nesting_optimization": true,
+      "scrap_minimization": true,
+      "material_utilization_target": 0.85
+    },
+    "process_optimization": {
+      "cycle_time_reduction": true,
+      "tool_life_maximization": true,
+      "setup_time_minimization": true
+    },
+    "design_for_manufacturing": {
+      "feature_standardization": true,
+      "tool_commonality": true,
+      "assembly_simplification": true
+    }
+  }
+}

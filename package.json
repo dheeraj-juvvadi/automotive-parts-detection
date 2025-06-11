@@ -1,0 +1,12 @@
+{
+  "name": "automotive-detection-app",
+  "version": "1.0.0",
+  "description": "An application for automotive component detection using YOLO",
+  "main": "app.js",
+  "scripts": {
+    "dev": "concurrently \"python3 /Users/rajenderrao/rntbci/single_object_detector.py\" \"node app.js\""
+  },
+  "dependencies": {
+    "concurrently": "^7.6.0"
+  }
+}

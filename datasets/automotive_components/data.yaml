@@ -1,0 +1,8 @@
+names:
+  0: mounting_bracket
+  1: housing_component
+  2: clip_assembly
+  3: support_bracket
+path: /Users/rajenderrao/rntbci/datasets/automotive_components
+train: train/images
+val: val/images
