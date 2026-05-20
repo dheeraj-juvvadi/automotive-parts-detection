@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Realistic 3D Models</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.154.0/build/three.min.js"></script>
+    <script src="realistic_3d_models.js"></script>
+    <style>
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
+        #viewer { width: 800px; height: 600px; border: 2px solid #333; margin: 20px 0; }
+        button { margin: 10px; padding: 10px 20px; font-size: 16px; }
+        #status { margin: 20px 0; padding: 10px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Realistic 3D Models Test</h1>
+    <div id="status">Testing realistic automotive parts library...</div>
+    
+    <button onclick="testSteeringRack()">Test Steering Rack</button>
+    <button onclick="testBrakeRotor()">Test Brake Rotor</button>
+    <button onclick="testEngine()">Test Engine</button>
+    <button onclick="testAlternator()">Test Alternator</button>
+    
+    <div id="viewer"></div>
+    
+    <script>
+        let scene, camera, renderer, controls;
+        
+        function initViewer() {
+            const container = document.getElementById('viewer');
+            
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x404040);
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, 800/600, 0.1, 1000);
+            camera.position.set(15, 15, 15);
+            
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(800, 600);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+            
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+            directionalLight.position.set(10, 10, 5);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+            
+            // Grid
+            const gridHelper = new THREE.GridHelper(20, 20);
+            scene.add(gridHelper);
+            
+            // Basic mouse controls
+            container.addEventListener('mousedown', (e) => {
+                const startX = e.clientX;
+                const startY = e.clientY;
+                
+                function onMouseMove(e) {
+                    const deltaX = (e.clientX - startX) * 0.01;
+                    const deltaY = (e.clientY - startY) * 0.01;
+                    
+                    camera.position.x = 15 * Math.cos(deltaX);
+                    camera.position.z = 15 * Math.sin(deltaX);
+                    camera.position.y = Math.max(5, Math.min(25, 15 + deltaY * 10));
+                    camera.lookAt(0, 0, 0);
+                }
+                
+                function onMouseUp() {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                }
+                
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+            
+            animate();
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+        
+        function clearScene() {
+            // Remove all objects except lights and grid
+            scene.children = scene.children.filter(child => 
+                child.type === 'AmbientLight' || 
+                child.type === 'DirectionalLight' || 
+                child.type === 'GridHelper'
+            );
+        }
+        
+        function updateStatus(message) {
+            document.getElementById('status').innerHTML = message;
+        }
+        
+        function testSteeringRack() {
+            try {
+                updateStatus('🔧 Testing Steering Rack...');
+                clearScene();
+                
+                if (typeof RealisticAutomotiveParts === 'undefined') {
+                    updateStatus('❌ RealisticAutomotiveParts not loaded!');
+                    return;
+                }
+                
+                const steeringRack = RealisticAutomotiveParts.createSteeringRack();
+                scene.add(steeringRack);
+                
+                updateStatus('✅ Steering Rack model loaded successfully! Features: housing, rack gear, pinion, tie rods, ball joints, power steering lines, bushings');
+                
+            } catch (error) {
+                updateStatus('❌ Error loading steering rack: ' + error.message);
+                console.error('Steering rack error:', error);
+            }
+        }
+        
+        function testBrakeRotor() {
+            try {
+                updateStatus('🔧 Testing Brake Rotor...');
+                clearScene();
+                
+                if (typeof RealisticAutomotiveParts === 'undefined') {
+                    updateStatus('❌ RealisticAutomotiveParts not loaded!');
+                    return;
+                }
+                
+                const brakeRotor = RealisticAutomotiveParts.createBrakeRotor();
+                scene.add(brakeRotor);
+                
+                updateStatus('✅ Brake Rotor model loaded successfully! Features: ventilated disc, cooling vanes, hub, bolt holes');
+                
+            } catch (error) {
+                updateStatus('❌ Error loading brake rotor: ' + error.message);
+                console.error('Brake rotor error:', error);
+            }
+        }
+        
+        function testEngine() {
+            try {
+                updateStatus('🔧 Testing Engine...');
+                clearScene();
+                
+                if (typeof RealisticAutomotiveParts === 'undefined') {
+                    updateStatus('❌ RealisticAutomotiveParts not loaded!');
+                    return;
+                }
+                
+                const engine = RealisticAutomotiveParts.createEngine();
+                scene.add(engine);
+                
+                updateStatus('✅ Engine model loaded successfully! Features: block, cylinder head, oil pan, valve cover, manifolds');
+                
+            } catch (error) {
+                updateStatus('❌ Error loading engine: ' + error.message);
+                console.error('Engine error:', error);
+            }
+        }
+        
+        function testAlternator() {
+            try {
+                updateStatus('🔧 Testing Alternator...');
+                clearScene();
+                
+                if (typeof RealisticAutomotiveParts === 'undefined') {
+                    updateStatus('❌ RealisticAutomotiveParts not loaded!');
+                    return;
+                }
+                
+                const alternator = RealisticAutomotiveParts.createAlternator();
+                scene.add(alternator);
+                
+                updateStatus('✅ Alternator model loaded successfully! Features: housing, pulley, cooling fins, electrical connections');
+                
+            } catch (error) {
+                updateStatus('❌ Error loading alternator: ' + error.message);
+                console.error('Alternator error:', error);
+            }
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                initViewer();
+                
+                // Test if the library loaded
+                if (typeof RealisticAutomotiveParts !== 'undefined') {
+                    updateStatus('✅ RealisticAutomotiveParts library loaded successfully! Click buttons to test models.');
+                } else {
+                    updateStatus('❌ RealisticAutomotiveParts library failed to load!');
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

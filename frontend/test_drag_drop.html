@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drag Drop Test</title>
+    <style>
+        .drop-zone {
+            width: 300px;
+            height: 200px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px;
+            cursor: pointer;
+            background: #f9f9f9;
+        }
+        
+        .drop-zone.dragover {
+            border-color: #007bff;
+            background: #e3f2fd;
+        }
+        
+        .preview {
+            max-width: 300px;
+            max-height: 200px;
+            margin: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Drag and Drop Test</h1>
+    <div class="drop-zone" id="dropZone">
+        Drop an image here or click to select
+    </div>
+    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+    <img id="preview" class="preview" alt="Preview">
+    <div id="log"></div>
+
+    <script>
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            document.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const log = document.getElementById('log');
+
+        function logMessage(message) {
+            console.log(message);
+            log.innerHTML += `<p>${message}</p>`;
+        }
+
+        dropZone.addEventListener('click', () => {
+            logMessage('Drop zone clicked');
+            fileInput.click();
+        });
+
+        dropZone.addEventListener('dragenter', (e) => {
+            logMessage('Drag enter');
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            logMessage('Drag over');
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            logMessage('Drag leave');
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            logMessage('Drop event triggered');
+            dropZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            logMessage(`Files dropped: ${files.length}`);
+            
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            logMessage('File input changed');
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            logMessage(`Handling file: ${file.name}, type: ${file.type}, size: ${file.size}`);
+            
+            if (!file.type.startsWith('image/')) {
+                logMessage('Error: Not an image file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                logMessage('File loaded successfully');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.onerror = (e) => {
+                logMessage('Error reading file');
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - AI Automotive Parts Detection</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .test-card { background: white; padding: 20px; border-radius: 8px; margin: 10px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .results { margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 5px; }
+        .error { background: #fee; color: #c53030; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .success { background: #efe; color: #22543d; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        textarea { width: 100%; height: 100px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test: AI Automotive Parts Detection</h1>
+    
+    <div class="test-card">
+        <h2>💬 Text Analysis Test</h2>
+        <textarea id="testText" placeholder="Enter description of automotive part (e.g., 'brake rotor making noise')">brake rotor making grinding noise</textarea><br><br>
+        <button onclick="testAnalysis()">🔍 Test Analyze Button</button>
+        <div id="testResults" class="results" style="display: none;"></div>
+    </div>
+    
+    <div class="test-card">
+        <h2>📊 System Status</h2>
+        <div id="systemStatus">Checking...</div>
+    </div>
+
+    <script>
+        console.log('🧪 Test page loaded successfully');
+        
+        // Check system status on load
+        document.addEventListener('DOMContentLoaded', checkSystemStatus);
+        
+        async function checkSystemStatus() {
+            const statusDiv = document.getElementById('systemStatus');
+            
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: 'nlp', text: 'test' })
+                });
+                
+                if (response.ok) {
+                    statusDiv.innerHTML = '✅ Backend API: Working<br>✅ Frontend: Loaded<br>✅ Ready for testing';
+                    statusDiv.style.color = 'green';
+                } else {
+                    statusDiv.innerHTML = '❌ Backend API: Error ' + response.status;
+                    statusDiv.style.color = 'red';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '❌ Backend API: Not responding<br>Error: ' + error.message;
+                statusDiv.style.color = 'red';
+            }
+        }
+        
+        async function testAnalysis() {
+            const textInput = document.getElementById('testText');
+            const resultsDiv = document.getElementById('testResults');
+            const button = event.target;
+            
+            console.log('🔍 Testing analysis with text:', textInput.value);
+            
+            // Show loading
+            button.disabled = true;
+            button.textContent = '⏳ Analyzing...';
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = '<div>🔄 Processing analysis...</div>';
+            
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: 'nlp',
+                        text: textInput.value.trim()
+                    })
+                });
+                
+                console.log('📥 Response status:', response.status);
+                const result = await response.json();
+                console.log('📋 Result:', result);
+                
+                if (result.success) {
+                    const detections = result.detections || [];
+                    let html = `<div class="success">✅ Analysis successful! Found ${detections.length} detections:</div>`;
+                    
+                    detections.forEach((detection, index) => {
+                        const confidence = Math.round(detection.confidence * 100);
+                        html += `<div>📋 ${detection.class} (${confidence}% confidence)`;
+                        if (detection.matched_keywords) {
+                            html += ` - Keywords: ${detection.matched_keywords.join(', ')}`;
+                        }
+                        html += `</div>`;
+                    });
+                    
+                    resultsDiv.innerHTML = html;
+                    
+                    // Test that the main page button would work
+                    console.log('✅ Analyze button functionality: WORKING');
+                    
+                } else {
+                    resultsDiv.innerHTML = `<div class="error">❌ Analysis failed: ${result.error}</div>`;
+                }
+                
+            } catch (error) {
+                console.error('❌ Test error:', error);
+                resultsDiv.innerHTML = `<div class="error">❌ Request failed: ${error.message}</div>`;
+            } finally {
+                button.disabled = false;
+                button.textContent = '🔍 Test Analyze Button';
+            }
+        }
+    </script>
+</body>
+</html>

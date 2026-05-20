@@ -1,0 +1,68 @@
+3d_params:
+  param_dim: 10
+  param_names:
+  - dimension_1
+  - dimension_2
+  - dimension_3
+  - dimension_4
+  - dimension_5
+  - radius
+  - height
+  - width
+  - depth
+  - special_param
+names:
+  0: alternator
+  1: brake_rotor
+  2: bracket
+  3: clip
+  4: engine_mount
+  5: fan_blade
+  6: fuel_injector
+  7: fuel_tank
+  8: gear_shaft
+  9: head_gasket
+  10: oil_filter
+  11: piston
+  12: radiator
+  13: spark_plug
+  14: starter_motor
+  15: suspension_arm
+  16: thermostat
+  17: timing_belt
+  18: turbocharger
+  19: valve_cover
+  20: water_pump
+  21: wheel_hub
+  22: exhaust_pipe
+  23: camshaft
+  24: connecting_rod
+  25: cylinder_block
+  26: drive_shaft
+  27: flywheel
+  28: knuckle
+  29: muffler
+  30: pulley
+  31: sensor
+  32: shock_absorber
+  33: spring
+  34: steering_rack
+  35: strut
+  36: tappet
+  37: throttle_body
+  38: torque_converter
+  39: vvt_actuator
+  40: wheel_bearing
+  41: engine_cover
+  42: timing_chain
+  43: intake_manifold
+  44: oil_pan
+  45: pcv_valve
+  46: ignition_coil
+  47: crankshaft
+  48: engine
+nc: 49
+path: /Users/rajenderrao/rntbci/datasets_3d
+test: test/images
+train: train/images
+val: val/images

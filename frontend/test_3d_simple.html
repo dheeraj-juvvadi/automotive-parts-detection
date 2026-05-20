@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3D Viewer Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.154.0/build/three.min.js"></script>
+    <style>
+        body { margin: 0; font-family: Arial; background: #f0f0f0; }
+        #container { width: 800px; height: 600px; margin: 20px auto; border: 2px solid #ccc; }
+        #controls { text-align: center; margin: 20px; }
+        button { margin: 10px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="controls">
+        <h2>3D Automotive Parts Viewer Test</h2>
+        <button onclick="showBrakeRotor()">Show Brake Rotor</button>
+        <button onclick="showPiston()">Show Piston</button>
+        <button onclick="showAlternator()">Show Alternator</button>
+        <button onclick="showSparkPlug()">Show Spark Plug</button>
+        <button onclick="clearViewer()">Clear</button>
+    </div>
+    <div id="container"></div>
+    
+    <script>
+        let scene, camera, renderer, currentPart;
+        
+        function init() {
+            console.log('Initializing 3D viewer...');
+            
+            const container = document.getElementById('container');
+            
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a202c);
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(5, 5, 5);
+            camera.lookAt(0, 0, 0);
+            
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+            
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(10, 10, 5);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+            
+            // Grid
+            const gridHelper = new THREE.GridHelper(10, 10, 0x444444, 0x444444);
+            scene.add(gridHelper);
+            
+            // Mouse controls
+            let mouseDown = false;
+            let mouseX = 0, mouseY = 0;
+            
+            renderer.domElement.addEventListener('mousedown', (e) => {
+                mouseDown = true;
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+            
+            document.addEventListener('mouseup', () => mouseDown = false);
+            
+            document.addEventListener('mousemove', (e) => {
+                if (!mouseDown) return;
+                
+                const deltaX = e.clientX - mouseX;
+                const deltaY = e.clientY - mouseY;
+                
+                const spherical = new THREE.Spherical();
+                spherical.setFromVector3(camera.position);
+                spherical.theta -= deltaX * 0.01;
+                spherical.phi += deltaY * 0.01;
+                spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi));
+                
+                camera.position.setFromSpherical(spherical);
+                camera.lookAt(0, 0, 0);
+                
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+            
+            // Zoom
+            renderer.domElement.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const distance = camera.position.length();
+                const newDistance = distance + (e.deltaY * 0.01);
+                const clampedDistance = Math.max(2, Math.min(20, newDistance));
+                
+                camera.position.normalize().multiplyScalar(clampedDistance);
+                camera.lookAt(0, 0, 0);
+            });
+            
+            animate();
+            console.log('3D viewer initialized successfully!');
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            if (currentPart) {
+                currentPart.rotation.y += 0.005;
+            }
+            
+            renderer.render(scene, camera);
+        }
+        
+        function clearViewer() {
+            console.log('Clearing viewer...');
+            if (currentPart) {
+                scene.remove(currentPart);
+                currentPart = null;
+            }
+        }
+        
+        function showBrakeRotor() {
+            console.log('Creating brake rotor...');
+            clearViewer();
+            
+            const group = new THREE.Group();
+            
+            // Main disc
+            const discGeometry = new THREE.CylinderGeometry(3, 3, 0.5, 32);
+            const discMaterial = new THREE.MeshPhongMaterial({ color: 0x666666 });
+            const disc = new THREE.Mesh(discGeometry, discMaterial);
+            group.add(disc);
+            
+            // Center hole
+            const holeGeometry = new THREE.CylinderGeometry(0.6, 0.6, 0.6, 16);
+            const holeMaterial = new THREE.MeshPhongMaterial({ color: 0x222222 });
+            const hole = new THREE.Mesh(holeGeometry, holeMaterial);
+            group.add(hole);
+            
+            // Cooling vanes
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2;
+                const vaneGeometry = new THREE.BoxGeometry(0.1, 1.5, 0.4);
+                const vaneMaterial = new THREE.MeshPhongMaterial({ color: 0x555555 });
+                const vane = new THREE.Mesh(vaneGeometry, vaneMaterial);
+                
+                vane.position.x = Math.cos(angle) * 2;
+                vane.position.z = Math.sin(angle) * 2;
+                vane.rotation.y = angle;
+                
+                group.add(vane);
+            }
+            
+            currentPart = group;
+            scene.add(group);
+            console.log('Brake rotor created and added to scene');
+        }
+        
+        function showPiston() {
+            console.log('Creating piston...');
+            clearViewer();
+            
+            const group = new THREE.Group();
+            
+            // Piston head
+            const headGeometry = new THREE.CylinderGeometry(0.8, 0.8, 1, 16);
+            const headMaterial = new THREE.MeshPhongMaterial({ color: 0xaaaaaa });
+            const head = new THREE.Mesh(headGeometry, headMaterial);
+            head.position.y = 0.5;
+            group.add(head);
+            
+            // Piston rings
+            for (let i = 0; i < 3; i++) {
+                const ringGeometry = new THREE.TorusGeometry(0.85, 0.05, 8, 16);
+                const ringMaterial = new THREE.MeshPhongMaterial({ color: 0x888888 });
+                const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                ring.position.y = 0.8 - i * 0.2;
+                ring.rotation.x = Math.PI / 2;
+                group.add(ring);
+            }
+            
+            // Connecting rod
+            const rodGeometry = new THREE.CylinderGeometry(0.3, 0.3, 2, 8);
+            const rodMaterial = new THREE.MeshPhongMaterial({ color: 0x666666 });
+            const rod = new THREE.Mesh(rodGeometry, rodMaterial);
+            rod.position.y = -1;
+            group.add(rod);
+            
+            currentPart = group;
+            scene.add(group);
+            console.log('Piston created and added to scene');
+        }
+        
+        function showAlternator() {
+            console.log('Creating alternator...');
+            clearViewer();
+            
+            const group = new THREE.Group();
+            
+            // Main housing
+            const housingGeometry = new THREE.CylinderGeometry(1.5, 1.5, 2, 12);
+            const housingMaterial = new THREE.MeshPhongMaterial({ color: 0x444444 });
+            const housing = new THREE.Mesh(housingGeometry, housingMaterial);
+            group.add(housing);
+            
+            // Cooling fins
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2;
+                const finGeometry = new THREE.BoxGeometry(0.1, 2.2, 0.3);
+                const finMaterial = new THREE.MeshPhongMaterial({ color: 0x333333 });
+                const fin = new THREE.Mesh(finGeometry, finMaterial);
+                
+                fin.position.x = Math.cos(angle) * 1.6;
+                fin.position.z = Math.sin(angle) * 1.6;
+                
+                group.add(fin);
+            }
+            
+            // Pulley
+            const pulleyGeometry = new THREE.CylinderGeometry(0.8, 0.8, 0.3, 16);
+            const pulleyMaterial = new THREE.MeshPhongMaterial({ color: 0x666666 });
+            const pulley = new THREE.Mesh(pulleyGeometry, pulleyMaterial);
+            pulley.position.y = 1.2;
+            group.add(pulley);
+            
+            currentPart = group;
+            scene.add(group);
+            console.log('Alternator created and added to scene');
+        }
+        
+        function showSparkPlug() {
+            console.log('Creating spark plug...');
+            clearViewer();
+            
+            const group = new THREE.Group();
+            
+            // Ceramic insulator
+            const ceramicGeometry = new THREE.CylinderGeometry(0.3, 0.25, 1.5, 8);
+            const ceramicMaterial = new THREE.MeshPhongMaterial({ color: 0xeeeeee });
+            const ceramic = new THREE.Mesh(ceramicGeometry, ceramicMaterial);
+            ceramic.position.y = 0.5;
+            group.add(ceramic);
+            
+            // Metal shell
+            const shellGeometry = new THREE.CylinderGeometry(0.4, 0.4, 1, 6);
+            const shellMaterial = new THREE.MeshPhongMaterial({ color: 0x888888 });
+            const shell = new THREE.Mesh(shellGeometry, shellMaterial);
+            shell.position.y = -0.2;
+            group.add(shell);
+            
+            // Electrode
+            const electrodeGeometry = new THREE.CylinderGeometry(0.05, 0.05, 0.3, 6);
+            const electrodeMaterial = new THREE.MeshPhongMaterial({ color: 0x999999 });
+            const electrode = new THREE.Mesh(electrodeGeometry, electrodeMaterial);
+            electrode.position.y = -0.8;
+            group.add(electrode);
+            
+            currentPart = group;
+            scene.add(group);
+            console.log('Spark plug created and added to scene');
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

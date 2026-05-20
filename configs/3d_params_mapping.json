@@ -1,0 +1,83 @@
+{
+  "alternator": {
+    "body_radius": 72.5,
+    "body_height": 118.0,
+    "pulley_radius": 38.5,
+    "pulley_height": 32.0,
+    "mounting_ears": 2,
+    "wire_terminals": 3,
+    "confidence": 0.95
+  },
+  "brake_rotor": {
+    "outer_radius": 152.0,
+    "inner_radius": 28.5,
+    "height": 26.0,
+    "bolt_holes": 5,
+    "bolt_circle": 72.0,
+    "ventilation_vanes": 48,
+    "confidence": 0.98
+  },
+  "spark_plug": {
+    "length": 82.0,
+    "thread_diameter": 14.2,
+    "hex_size": 16.8,
+    "electrode_gap": 0.8,
+    "insulator_length": 45.0,
+    "confidence": 0.92
+  },
+  "piston": {
+    "diameter": 86.5,
+    "height": 76.0,
+    "pin_diameter": 22.5,
+    "ring_grooves": 3,
+    "compression_height": 32.0,
+    "confidence": 0.89
+  },
+  "radiator": {
+    "width": 595.0,
+    "height": 405.0,
+    "thickness": 52.0,
+    "tube_rows": 2,
+    "fin_density": 14,
+    "confidence": 0.94
+  },
+  "oil_filter": {
+    "diameter": 78.5,
+    "height": 122.0,
+    "thread_pitch": 1.5,
+    "filter_media_area": 850.0,
+    "confidence": 0.96
+  },
+  "fuel_injector": {
+    "length": 71.5,
+    "diameter": 14.8,
+    "nozzle_length": 9.5,
+    "spray_holes": 4,
+    "flow_rate": 240.0,
+    "confidence": 0.91
+  },
+  "steering_rack": {
+    "length": 1180.0,
+    "diameter": 58.5,
+    "travel": 140.0,
+    "teeth": 180,
+    "tie_rod_ends": 2,
+    "confidence": 0.87
+  },
+  "water_pump": {
+    "body_diameter": 118.0,
+    "pulley_diameter": 82.0,
+    "height": 108.0,
+    "impeller_vanes": 8,
+    "flow_rate": 95.0,
+    "confidence": 0.93
+  },
+  "turbocharger": {
+    "turbine_diameter": 62.0,
+    "compressor_diameter": 67.0,
+    "length": 225.0,
+    "max_rpm": 180000,
+    "boost_pressure": 1.5,
+    "confidence": 0.88
+  }
+}

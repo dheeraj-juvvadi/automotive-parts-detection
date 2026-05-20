@@ -1,0 +1,36 @@
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing app...');
+            
+            // Switch tabs functionality
+            const tabButtons = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetTab = button.textContent.includes('Image') ? 'image-tab' : 
+                                     button.textContent.includes('Text') ? 'nlp-tab' : 
+                                     'combined-tab';
+                    
+                    // Update active tab button
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    // Update active tab content
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    document.getElementById(targetTab).classList.add('active');
+                });
+            });
+
+            // Setup image uploads with correct IDs
+            setupImageUpload('imageUpload', 'imageInput', 'previewImage');
+            setupImageUpload('combinedImageUpload', 'combinedImageInput', 'combinedPreviewImage');
+            
+            // Initialize 3D viewer
+            init3DViewer();
+            
+            console.log('App initialization complete');
+        });
+    </script>
+</body>
+</html>
