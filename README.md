@@ -1,287 +1,62 @@
-# 🚗 Automotive Parts Detection AI
+# Automotive Parts Detection
 
-A comprehensive object detection system for identifying automotive components using state-of-the-art deep learning (YOLO), complete with a web-based interface and 3D visualization capabilities.
+An industrial inspection console for automotive component recognition, confidence ranking, and service planning. The project pairs a hardened Flask API with a workshop-focused interface for upload and camera capture.
 
-## ✨ Features
+## Product Features
 
-- **Real-time Object Detection**: Detect 49 automotive parts with high accuracy using YOLOv8
-- **Web Interface**: Interactive Flask-based dashboard for model testing and visualization
-- **3D Visualization**: CAD-style 3D rendering of detected automotive components
-- **Natural Language Processing**: Intelligent part identification through symptom/description matching
-- **Batch Processing**: Train on custom datasets with automated preprocessing
-- **REST API**: Comprehensive backend API for integration with other systems
+- Upload or capture JPEG, PNG, or WebP inspections up to 12 MB.
+- Validate files using magic bytes, extension compatibility, MIME metadata, and image decoding.
+- Rank detected components with confidence meters, repair guidance, service estimates, and downloadable JSON reports.
+- Match supported part descriptions through language triage.
+- Reveal model status explicitly and use deterministic inspection fallback when trained weights are absent.
+- Preserve accessibility with visible focus, 44px minimum controls, semantic landmarks, and reduced-motion support.
 
-## 🏗️ Project Structure
+## Interface
 
-```
-automotive-parts-detection/
-├── src/                       # Core application code
-│   ├── app.py                 # Flask backend server
-│   ├── train_fixed_model.py   # Model training script
-│   ├── prepare_dataset.py     # Dataset preparation utilities
-│   ├── demo.py                # Demo script
-│   ├── simple_3d_training.py  # 3D-aware model training
-│   ├── train_3d_aware_model.py # Enhanced 3D training
-│   ├── create_3d_params.py    # 3D parameter generation
-│   └── setup_credentials.py   # Authentication setup
-├── frontend/                  # Web interface files
-│   ├── index.html             # Main dashboard
-│   ├── simple.html            # Simplified interface
-│   ├── test_page.html         # Testing interface
-│   ├── test_3d_simple.html    # 3D visualization test
-│   ├── test_realistic_models.html
-│   ├── test_drag_drop.html    # Drag & drop upload
-│   ├── js_completion.html
-│   └── realistic_3d_models.js # 3D rendering engine
-├── configs/                   # Configuration files
-│   ├── 3d_params_final.json   # 3D parameters
-│   ├── 3d_params_mapping.json # 3D mapping data
-│   ├── fixed_class_mapping.json # Class definitions
-│   ├── datasets_3d/           # 3D dataset storage
-│   └── simple_automotive_test.jpg
-├── tests/                     # Test suite
-│   ├── test_api.py            # API endpoint tests
-│   ├── test_detection.py      # Detection tests
-│   ├── test_frontend_fixes.py
-│   ├── test_notebook_functionality.py
-│   ├── test_steering_rack.py
-│   ├── test_3d_simple.py
-│   ├── test_3d_visualization.py
-│   ├── simple_test.py
-│   ├── final_test.py
-│   ├── validate_authentication_fixes.py
-│   └── verify_model_loading.py
-├── notebooks/                 # Jupyter notebooks
-│   └── automotive_training_clean.ipynb
-├── docs/                      # Documentation
-├── requirements.txt           # Python dependencies
-└── README.md                  # This file
-```
+The Torque Bay interface uses an industrial dark palette, Bricolage Grotesque, condensed display headings, monospaced operational metadata, staged progress, and staggered report reveals. It is intentionally distinct from the traffic emergency console in this portfolio.
 
-## 🚀 Quick Start
+## API
 
-### 1. Prerequisites
-- Python 3.8+
-- pip or conda
-- 2GB+ free disk space
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Model mode, supported class count, upload limit |
+| POST | `/api/detect` | Validated multipart image inspection |
+| POST | `/api/text` | Supported component language matching |
 
-### 2. Installation
+Successful detection returns ranked detections, service checklists, inference source, and image metadata. Validation failures return stable HTTP 400 responses; service failures return HTTP 503 without exposing stack traces.
 
-Clone the repository:
+## Local Development
+
 ```bash
-git clone <repository-url>
-cd automotive-parts-detection
-```
-
-Create virtual environment:
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-Install dependencies:
-```bash
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+cd src
+python app.py
 ```
 
-### 3. Running the Application
+Open `http://localhost:5000`.
 
-Start the Flask backend:
+## Tests
+
 ```bash
-python src/app.py
+npm test
 ```
 
-The application will be available at `http://localhost:5000`
+The suite covers empty, oversized, malformed, extension-spoofed, MIME-mismatched, and undecodable uploads plus deterministic output, ranking, text normalization, health, asset delivery, and API failure contracts.
 
-Access the web interface:
-- Main dashboard: `http://localhost:5000/`
-- Testing interface: `http://localhost:5000/test.html`
+## Model Integration
 
-## 🎯 Supported Automotive Parts (49 Classes)
+Place a YOLO-compatible artifact at `models/best.pt`. The application loads it automatically and reports `trained-model`; otherwise it remains in clearly labeled deterministic-demo mode. The repository intentionally does not commit large weights or datasets.
 
-| ID | Part Name | ID | Part Name | ID | Part Name |
-|----|-----------|----|-----------|----|-----------|
-| 0 | alternator | 17 | timing_belt | 34 | steering_rack |
-| 1 | brake_rotor | 18 | turbocharger | 35 | strut |
-| 2 | bracket | 19 | valve_cover | 36 | tappet |
-| 3 | clip | 20 | water_pump | 37 | throttle_body |
-| 4 | engine_mount | 21 | wheel_hub | 38 | torque_converter |
-| 5 | fan_blade | 22 | exhaust_pipe | 39 | vvt_actuator |
-| 6 | fuel_injector | 23 | camshaft | 40 | wheel_bearing |
-| 7 | fuel_tank | 24 | connecting_rod | 41 | engine_cover |
-| 8 | gear_shaft | 25 | cylinder_block | 42 | timing_chain |
-| 9 | head_gasket | 26 | drive_shaft | 43 | intake_manifold |
-| 10 | oil_filter | 27 | flywheel | 44 | oil_pan |
-| 11 | piston | 28 | knuckle | 45 | pcv_valve |
-| 12 | radiator | 29 | muffler | 46 | ignition_coil |
-| 13 | spark_plug | 30 | pulley | 47 | crankshaft |
-| 14 | starter_motor | 31 | sensor | 48 | engine |
-| 15 | suspension_arm | 32 | shock_absorber | | |
-| 16 | thermostat | 33 | spring | | |
+## Production Deployment
 
-## 💻 Core Components
+Vercel hosts the demo API and deterministic fallback in one Flask application. Full production inference requires deploying the model artifact to a persistent container or object-storage-backed service with enough memory and setting `models/best.pt`; serverless functions are not suitable for large YOLO weights or long cold starts. Configure CORS origins before public deployment. The linked project is named `automotive-parts-detection`.
 
-### Backend (src/app.py)
-Flask application serving the detection API with:
-- Image upload and processing
-- Real-time object detection
-- 3D model generation
-- Knowledge base for automotive parts
-- Natural language part identification
+After the deployment quota resets, build and deploy with one command from this repository root:
 
-### Frontend (frontend/)
-Interactive web interfaces featuring:
-- Drag-and-drop image upload
-- Real-time detection results
-- 3D component visualization
-- Symptom-based part identification
-- Batch processing capabilities
-
-### Training Pipeline (src/)
-- **train_fixed_model.py**: Standard YOLOv8 training
-- **train_3d_aware_model.py**: Enhanced training with 3D awareness
-- **prepare_dataset.py**: Dataset preprocessing and validation
-- **create_3d_params.py**: Generate 3D parameters from training data
-
-## 🧠 Model Training
-
-### Prepare Dataset
 ```bash
-python src/prepare_dataset.py
+npm test && vercel build --yes && vercel deploy --prebuilt --prod --yes
 ```
 
-This will:
-- Validate dataset structure
-- Correct class mappings
-- Generate statistics
-- Create training/validation splits
-
-### Train Model
-```bash
-python src/train_fixed_model.py
-```
-
-Options:
-```bash
-python src/train_fixed_model.py --epochs 100 --batch-size 16 --imgsz 640
-```
-
-### Train 3D-Aware Model (Advanced)
-```bash
-python src/train_3d_aware_model.py
-```
-
-## 🔍 Using the API
-
-### Detect Objects in Image
-```bash
-curl -X POST http://localhost:5000/api/detect \
-  -F "image=@image.jpg"
-```
-
-Response:
-```json
-{
-  "detections": [
-    {
-      "class": "alternator",
-      "confidence": 0.95,
-      "bbox": [x1, y1, x2, y2]
-    }
-  ],
-  "3d_model": "model_url"
-}
-```
-
-### Identify Part by Symptoms
-```bash
-curl -X POST http://localhost:5000/api/identify \
-  -H "Content-Type: application/json" \
-  -d '{"symptoms": "battery keeps dying, lights dimming"}'
-```
-
-## 🧪 Running Tests
-
-Run the complete test suite:
-```bash
-python -m pytest tests/
-```
-
-Individual test files:
-```bash
-python tests/test_api.py
-python tests/test_detection.py
-python tests/test_3d_visualization.py
-```
-
-## 📊 Performance Metrics
-
-- **Detection Speed**: ~50-100ms per image on GPU
-- **Accuracy**: ~85% mAP on automotive dataset
-- **Supported Input**: JPEG, PNG, BMP (any size, auto-resized)
-- **Max Batch Size**: 32 (configurable)
-
-## ⚙️ Configuration
-
-Edit configuration files in `configs/`:
-
-- **3d_params_final.json**: 3D rendering parameters
-- **fixed_class_mapping.json**: Class definitions and properties
-- **3d_params_mapping.json**: 3D model mappings
-
-## 🐛 Troubleshooting
-
-### Model Not Loading
-```bash
-python tests/verify_model_loading.py
-```
-
-### API Connection Issues
-- Ensure Flask server is running on port 5000
-- Check firewall settings
-- Verify CORS is enabled
-
-### Memory Issues
-Reduce batch size in configuration files or use `--batch-size` flag when training
-
-## 📝 Documentation
-
-Additional documentation available in `docs/` folder:
-- API specifications
-- Training guide
-- Dataset format guide
-- 3D visualization guide
-
-## 🤝 Contributing
-
-1. Create a feature branch: `git checkout -b feature/amazing-feature`
-2. Commit changes: `git commit -am 'Add amazing feature'`
-3. Push to branch: `git push origin feature/amazing-feature`
-4. Open a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see LICENSE file for details.
-
-## 👨‍💻 Author
-
-Developed with advanced deep learning and computer vision techniques.
-
-## 🙏 Acknowledgments
-
-- YOLOv8 by Ultralytics
-- PyTorch team
-- OpenCV community
-- FreeCAD project for 3D capabilities
-
-## 📞 Support
-
-For issues, questions, or suggestions:
-- Open an issue on GitHub
-- Check existing documentation in `docs/`
-- Review test files for usage examples
-
----
-
-**Last Updated**: May 2026  
-**Status**: Production Ready ✅
+Smoke-check `GET /`, `/assets/app.css`, `/assets/app.js`, `GET /api/health`, and `POST /api/text` with `"brake rotor noise"`. Desktop and mobile upload flows must complete without console failures, and all controls must remain at least 44 pixels tall.

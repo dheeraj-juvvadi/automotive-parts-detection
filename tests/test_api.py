@@ -1,92 +1,60 @@
-#!/usr/bin/env python3
-"""
-Test script for the AI Automotive Parts Detection API
-"""
-import base64
-import requests
-import json
-import time
+import sys
+from io import BytesIO
+from pathlib import Path
 
-def test_nlp_detection():
-    """Test NLP-based part detection"""
-    print("🔍 Testing NLP Detection...")
-    
-    test_data = {
-        'type': 'nlp',
-        'text': 'I need to replace the air conditioning compressor in my car. The AC compressor is not working properly and needs to be fixed.'
-    }
-    
-    try:
-        response = requests.post('http://localhost:8000/api/analyze', json=test_data, timeout=10)
-        result = response.json()
-        print("✅ NLP Analysis Result:")
-        print(json.dumps(result, indent=2))
-        return result
-    except Exception as e:
-        print(f"❌ NLP Test Error: {e}")
-        return None
+import pytest
+from PIL import Image
 
-def test_freecad_generation(parts_data):
-    """Test FreeCAD code generation"""
-    print("\n🔧 Testing FreeCAD Code Generation...")
-    
-    if not parts_data or not parts_data.get('success'):
-        print("❌ No valid parts data for FreeCAD test")
-        return
-    
-    test_data = {
-        'parts': parts_data.get('detections', [])
-    }
-    
-    try:
-        response = requests.post('http://localhost:8000/api/freecad/generate', json=test_data, timeout=10)
-        result = response.json()
-        print("✅ FreeCAD Generation Result:")
-        print(f"Success: {result.get('success')}")
-        print(f"FreeCAD Available: {result.get('freecad_available')}")
-        if result.get('freecad_code'):
-            print("Generated FreeCAD Code (first 500 chars):")
-            print(result['freecad_code'][:500] + "...")
-        return result
-    except Exception as e:
-        print(f"❌ FreeCAD Generation Error: {e}")
-        return None
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from app import app
 
-def test_combined_analysis():
-    """Test combined image + NLP analysis"""
-    print("\n🎯 Testing Combined Analysis...")
-    
-    test_data = {
-        'type': 'combined',
-        'image': '',  # Would need actual image data
-        'text': 'The compressor in this image needs replacement. It handles air conditioning refrigerant compression.'
-    }
-    
-    try:
-        response = requests.post('http://localhost:8000/api/analyze', json=test_data, timeout=10)
-        result = response.json()
-        print("✅ Combined Analysis Result:")
-        print(json.dumps(result, indent=2))
-        return result
-    except Exception as e:
-        print(f"❌ Combined Analysis Error: {e}")
-        return None
 
-def main():
-    """Run all API tests"""
-    print("🚀 Starting API Tests for AI Automotive Parts Detection System\n")
-    
-    # Test NLP detection
-    nlp_result = test_nlp_detection()
-    
-    # Test FreeCAD generation if we have parts
-    if nlp_result:
-        test_freecad_generation(nlp_result)
-    
-    # Test combined analysis
-    test_combined_analysis()
-    
-    print("\n✅ API Testing Complete!")
+@pytest.fixture()
+def client():
+    app.config.update(TESTING=True)
+    return app.test_client()
 
-if __name__ == '__main__':
-    main()
+
+def image_file(name="part.jpg", color=(30, 120, 200), content_type="image/jpeg"):
+    image = Image.new("RGB", (420, 300), color)
+    payload = BytesIO()
+    image.save(payload, format="JPEG")
+    payload.seek(0)
+    return {"image": (payload, name, content_type)}
+
+
+def test_health_reports_fallback(client):
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["status"] == "ok"
+    assert body["supported_parts"] == 49
+
+
+def test_detect_success_and_button_payload_shape(client):
+    response = client.post("/api/detect", data=image_file(), content_type="multipart/form-data")
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["success"] is True and len(body["detections"]) >= 1
+    assert all(item["guidance"] for item in body["detections"])
+
+
+def test_missing_invalid_and_mismatched_uploads(client):
+    assert client.post("/api/detect").status_code == 400
+    malformed = {"image": (BytesIO(b"broken"), "broken.jpg", "image/jpeg")}
+    assert client.post("/api/detect", data=malformed).status_code == 400
+    mismatch = {"image": (BytesIO(b"broken"), "broken.png", "image/png")}
+    assert client.post("/api/detect", data=mismatch).status_code == 400
+
+
+def test_text_endpoint_validates_input(client):
+    assert client.post("/api/text", json={"query": ""}).status_code == 400
+    assert client.post("/api/text", json={"query": "brake rotor noise"}).status_code == 200
+    assert client.post("/api/text", json={"query": "kitchen sink"}).status_code == 422
+
+
+def test_frontend_assets_are_served(client):
+    index = client.get("/")
+    assert index.status_code == 200 and b"Torque Bay" in index.data
+    assert client.get("/assets/app.css").status_code == 200
+    assert client.get("/assets/app.js").status_code == 200

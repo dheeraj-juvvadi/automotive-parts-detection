@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+models
+data
+runs
+notebooks
+tests
+frontend/js_completion.html
+frontend/simple.html
+frontend/test_*.html
