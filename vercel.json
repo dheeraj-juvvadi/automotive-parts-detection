@@ -1,0 +1,15 @@
+{
+  "builds": [
+    {
+      "src": "src/app.py",
+      "use": "@vercel/python",
+      "config": { "includeFiles": "frontend/**" }
+    }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/root" },
+    { "source": "/api/health", "destination": "/health" },
+    { "source": "/api/detect", "destination": "/detect" },
+    { "source": "/api/text", "destination": "/text" }
+  ]
+}
